@@ -77,7 +77,7 @@
     var txt=(el.textContent||"").trim();
     var href=el.getAttribute("href")||"";
     if(/^log\s*in$/i.test(txt)||/^entrar$/i.test(txt)||/login/i.test(href)){
-      e.preventDefault();e.stopPropagation();location.href="Login.html";
+      e.preventDefault();e.stopPropagation();location.href="login.html";
     }
   },true);
 })();

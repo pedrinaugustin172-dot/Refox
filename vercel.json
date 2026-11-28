@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/login", "destination": "/login.html" },
+    { "source": "/Login", "destination": "/login.html" },
+    { "source": "/Login.html", "destination": "/login.html" },
+    { "source": "/newlogin", "destination": "/login.html" },
+    { "source": "/login/:path*", "destination": "/login.html" }
+  ]
+}
