@@ -757,38 +757,63 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
     };
 </script>
 
-<style>
-  /* Refox: força o logo da tela de cadastro */
-  #landing-page-container [class*="logo" i]:not(img){
-    background-image:url("assets/logo-refox.png")!important;
-    background-repeat:no-repeat!important;background-position:center!important;
-    background-size:contain!important}
-  #landing-page-container img[data-refox-logo]{content:url("assets/logo-refox.png")}
-</style>
 <script>
+/* Refox: troca só os logos do TOPO (pequeno e grande de fundo) e o texto "Roblox".
+   Os botões das lojas de app (parte de baixo) NÃO são mexidos. */
 (function(){
   var LOGO="assets/logo-refox.png";
-  function swap(root){
-    var imgs=(root||document).querySelectorAll("#landing-page-container img, #landing-page-container svg");
-    imgs.forEach(function(el){
+  var TOP_LIMIT=420; // px a partir do topo da página onde ficam os logos
+  function absTop(el){var r=el.getBoundingClientRect();return r.top+(window.pageYOffset||0);}
+  function swapLogos(){
+    var root=document.getElementById("landing-page-container");
+    if(!root) return;
+    root.querySelectorAll("img, svg, [class*='logo' i]").forEach(function(el){
       if(el.dataset.refoxDone) return;
-      var hint=((el.getAttribute("src")||"")+" "+(el.getAttribute("alt")||"")+" "+(el.className&&el.className.baseVal!==undefined?el.className.baseVal:el.className||"")).toLowerCase();
+      var tag=el.tagName.toLowerCase();
+      var cls=(el.getAttribute("class")||"");
+      var hint=((el.getAttribute("src")||"")+" "+(el.getAttribute("alt")||"")+" "+cls).toLowerCase();
       if(!/logo|roblox/.test(hint)) return;
-      el.dataset.refoxDone="1";
-      if(el.tagName.toLowerCase()==="img"){
-        el.removeAttribute("srcset"); el.src=LOGO; el.alt="Refox"; el.setAttribute("data-refox-logo","");
+      if(/store|badge|download|apple|google|amazon|xbox|microsoft/.test(hint)) return;
+      if(el.closest("footer,[class*='store' i],[class*='badge' i],[class*='download' i]")) return;
+      var r=el.getBoundingClientRect();
+      if(r.width===0&&r.height===0) return;            // ainda não renderizou
+      if(tag==="img"||tag==="svg"){
+        if(absTop(el)>TOP_LIMIT) return;               // só o logo pequeno do topo
+        el.dataset.refoxDone="1";
+        if(tag==="img"){el.removeAttribute("srcset");el.src=LOGO;el.alt="Refox";}
+        else{var im=document.createElement("img");im.src=LOGO;im.alt="Refox";im.className=cls;
+             im.style.cssText="width:"+r.width+"px;height:auto;max-width:100%";el.replaceWith(im);}
       }else{
-        var img=document.createElement("img");
-        img.src=LOGO; img.alt="Refox"; img.className=(el.getAttribute("class")||"");
-        img.style.cssText="max-width:100%;height:auto";
-        el.replaceWith(img);
+        var bg=getComputedStyle(el).backgroundImage;
+        if(!bg||bg==="none"||bg.indexOf("url")<0) return;
+        if(absTop(el)>TOP_LIMIT && r.width<600) return;
+        el.dataset.refoxDone="1";
+        el.style.setProperty("background-image","url("+LOGO+")","important");
+        el.style.setProperty("background-repeat","no-repeat","important");
+        el.style.setProperty("background-position","center","important");
+        el.style.setProperty("background-size","contain","important");
       }
     });
-    document.title="Refox";
   }
+  function swapText(){
+    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+      var t=n.parentNode&&n.parentNode.nodeName;
+      if(t==="SCRIPT"||t==="STYLE"||t==="NOSCRIPT") return NodeFilter.FILTER_REJECT;
+      return /roblox/i.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+    var list=[];while(w.nextNode())list.push(w.currentNode);
+    list.forEach(function(n){n.nodeValue=n.nodeValue.replace(/ROBLOX/g,"REFOX").replace(/Roblox/g,"Refox").replace(/roblox/g,"refox");});
+    document.querySelectorAll("[alt],[title],[aria-label],[placeholder]").forEach(function(el){
+      ["alt","title","aria-label","placeholder"].forEach(function(a){
+        var v=el.getAttribute(a); if(v&&/roblox/i.test(v)) el.setAttribute(a,v.replace(/ROBLOX/g,"REFOX").replace(/Roblox/g,"Refox").replace(/roblox/g,"refox"));});
+    });
+  }
+  var busy=false;
+  function run(){ if(busy) return; busy=true; try{swapLogos();swapText();document.title="Refox";}finally{busy=false;} }
   document.addEventListener("DOMContentLoaded",function(){
-    swap();
-    new MutationObserver(function(){swap();}).observe(document.body,{childList:true,subtree:true});
+    run();
+    new MutationObserver(function(){run();}).observe(document.body,{childList:true,subtree:true,characterData:true});
+    window.addEventListener("load",run); window.addEventListener("resize",run);
+    setInterval(run,1500);
   });
 })();
 </script>
