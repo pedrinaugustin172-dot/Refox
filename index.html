@@ -758,11 +758,40 @@ Roblox.Endpoints.Urls = Roblox.Endpoints.Urls || {};
 </script>
 
 <style>
-  body.rbx-body{background:#232527}
-  #refox-hero{display:flex;justify-content:center;align-items:center;padding:48px 16px 0}
-  #refox-hero img{max-width:min(720px,90vw);height:auto}
+  /* Refox: força o logo da tela de cadastro */
+  #landing-page-container [class*="logo" i]:not(img){
+    background-image:url("assets/logo-refox.png")!important;
+    background-repeat:no-repeat!important;background-position:center!important;
+    background-size:contain!important}
+  #landing-page-container img[data-refox-logo]{content:url("assets/logo-refox.png")}
 </style>
-<div id="refox-hero"><img src="assets/logo-refox.png" alt="Refox"></div>
+<script>
+(function(){
+  var LOGO="assets/logo-refox.png";
+  function swap(root){
+    var imgs=(root||document).querySelectorAll("#landing-page-container img, #landing-page-container svg");
+    imgs.forEach(function(el){
+      if(el.dataset.refoxDone) return;
+      var hint=((el.getAttribute("src")||"")+" "+(el.getAttribute("alt")||"")+" "+(el.className&&el.className.baseVal!==undefined?el.className.baseVal:el.className||"")).toLowerCase();
+      if(!/logo|roblox/.test(hint)) return;
+      el.dataset.refoxDone="1";
+      if(el.tagName.toLowerCase()==="img"){
+        el.removeAttribute("srcset"); el.src=LOGO; el.alt="Refox"; el.setAttribute("data-refox-logo","");
+      }else{
+        var img=document.createElement("img");
+        img.src=LOGO; img.alt="Refox"; img.className=(el.getAttribute("class")||"");
+        img.style.cssText="max-width:100%;height:auto";
+        el.replaceWith(img);
+      }
+    });
+    document.title="Refox";
+  }
+  document.addEventListener("DOMContentLoaded",function(){
+    swap();
+    new MutationObserver(function(){swap();}).observe(document.body,{childList:true,subtree:true});
+  });
+})();
+</script>
 <div id="landing-page-container" landing-page-container
      use-experimentation-platform-for-ftux="false"
      is-ftux-avatar-enabled="false"
